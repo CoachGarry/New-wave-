@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upper Body / Strength — Session Log</title>
+<style>
+  :root{
+    --iron: #17181c;
+    --iron-2: #1f2126;
+    --steel: #2c2f36;
+    --chalk: #ece7dc;
+    --chalk-dim: #9a968c;
+    --load: #c9742b;
+    --load-dim: #6b4522;
+    --done: #4f7a5a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--iron);
+    color:var(--chalk);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header{
+    border-bottom:2px solid var(--steel);
+    padding-bottom:20px;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.18em;
+    font-size:11px;
+    color:var(--load);
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family: Georgia, "Times New Roman", serif;
+    font-size:34px;
+    font-weight:700;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color:var(--chalk-dim);
+    font-size:14px;
+  }
+
+  /* Loading bar signature element — fills like plates stacking */
+  .loadbar{
+    margin-top:22px;
+    height:14px;
+    background:var(--iron-2);
+    border:1px solid var(--steel);
+    border-radius:2px;
+    overflow:hidden;
+    position:relative;
+  }
+  .loadbar-fill{
+    height:100%;
+    width:0%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--load),
+      var(--load) 18px,
+      var(--load-dim) 18px,
+      var(--load-dim) 22px
+    );
+    transition: width 0.4s ease;
+  }
+  .loadbar-label{
+    margin-top:8px;
+    font-size:12px;
+    color:var(--chalk-dim);
+    display:flex;
+    justify-content:space-between;
+  }
+  .loadbar-label span:last-child{ color: var(--chalk); font-weight:600; }
+
+  .block-title{
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    font-size:12px;
+    color:var(--chalk-dim);
+    margin:32px 0 12px;
+    font-weight:700;
+  }
+
+  .exercise{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:14px 4px;
+    border-bottom:1px solid var(--steel);
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .exercise:last-child{ border-bottom:none; }
+
+  .check{
+    flex:0 0 26px;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    border:2px solid var(--steel);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:2px;
+    transition: all 0.2s ease;
+  }
+  .check svg{
+    width:14px;
+    height:14px;
+    opacity:0;
+    transform: scale(0.6);
+    transition: all 0.2s ease;
+  }
+  .exercise.done .check{
+    background: var(--done);
+    border-color: var(--done);
+  }
+  .exercise.done .check svg{ opacity:1; transform: scale(1); }
+
+  .ex-body{ flex:1; }
+  .ex-name{
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:3px;
+    transition: color 0.2s ease;
+  }
+  .exercise.done .ex-name{
+    color: var(--chalk-dim);
+    text-decoration: line-through;
+    text-decoration-color: var(--steel);
+  }
+  .ex-detail{
+    font-size:13px;
+    color: var(--chalk-dim);
+  }
+
+  footer{
+    margin-top:40px;
+    padding-top:20px;
+    border-top:2px solid var(--steel);
+    font-size:12px;
+    color: var(--chalk-dim);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .reset{
+    background:none;
+    border:1px solid var(--steel);
+    color: var(--chalk-dim);
+    font-size:12px;
+    padding:8px 14px;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .reset:hover{ border-color: var(--load); color: var(--chalk); }
+
+  .done-msg{
+    margin-top:24px;
+    padding:16px;
+    border:1px solid var(--done);
+    border-radius:4px;
+    background: rgba(79,122,90,0.12);
+    font-size:14px;
+    text-align:center;
+    display:none;
+  }
+  .done-msg.show{ display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Session 03 · Upper Body</div>
+    <h1>Strength — Push &amp; Pull</h1>
+    <div class="sub">Tap each move once it's done. Your progress is saved on this device.</div>
+
+    <div class="loadbar"><div class="loadbar-fill" id="loadFill"></div></div>
+    <div class="loadbar-label">
+      <span>Loaded</span>
+      <span id="loadCount">0 / 8</span>
+    </div>
+  </header>
+
+  <div class="block-title">Warm-up</div>
+  <div id="warmup"></div>
+
+  <div class="block-title">Main Lifts</div>
+  <div id="main"></div>
+
+  <div class="block-title">Finisher</div>
+  <div id="finisher"></div>
+
+  <div class="done-msg" id="doneMsg">Session complete. Nice work — log your weights and rest up.</div>
+
+  <footer>
+    <span>Tap the circle to check off · progress saves automatically</span>
+    <button class="reset" id="resetBtn">Reset session</button>
+  </footer>
+
+</div>
+
+<script>
+  const STORAGE_KEY = "workout_progress_upper_body_v1";
+
+  const exercises = [
+    { id: "w1", group: "warmup", name: "Band pull-aparts", detail: "3 x 15, light band" },
+    { id: "w2", group: "warmup", name: "Arm circles + scap push-ups", detail: "2 min total" },
+    { id: "m1", group: "main", name: "Bench press", detail: "4 x 6, heavy" },
+    { id: "m2", group: "main", name: "Bent-over row", detail: "4 x 8" },
+    { id: "m3", group: "main", name: "Overhead press", detail: "3 x 8" },
+    { id: "m4", group: "main", name: "Lat pulldown", detail: "3 x 10" },
+    { id: "f1", group: "finisher", name: "Dumbbell lateral raise", detail: "3 x 12" },
+    { id: "f2", group: "finisher", name: "Bicep curl / tricep pushdown superset", detail: "3 rounds" }
+  ];
+
+  function loadProgress(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch(e){
+      return {};
+    }
+  }
+
+  function saveProgress(state){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e){
+      // storage unavailable (e.g. sandboxed preview) — progress just won't persist
+    }
+  }
+
+  let progress = loadProgress();
+
+  const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="var(--iron)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  const containers = {
+    warmup: document.getElementById("warmup"),
+    main: document.getElementById("main"),
+    finisher: document.getElementById("finisher")
+  };
+
+  function render(){
+    Object.values(containers).forEach(c => c.innerHTML = "");
+    exercises.forEach(ex => {
+      const done = !!progress[ex.id];
+      const row = document.createElement("div");
+      row.className = "exercise" + (done ? " done" : "");
+      row.setAttribute("role","checkbox");
+      row.setAttribute("aria-checked", done ? "true" : "false");
+      row.setAttribute("tabindex","0");
+      row.innerHTML = `
+        <div class="check">${checkSvg}</div>
+        <div class="ex-body">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-detail">${ex.detail}</div>
+        </div>
+      `;
+      row.addEventListener("click", () => toggle(ex.id));
+      row.addEventListener("keydown", (e) => {
+        if(e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          toggle(ex.id);
+        }
+      });
+      containers[ex.group].appendChild(row);
+    });
+    updateBar();
+  }
+
+  function toggle(id){
+    progress[id] = !progress[id];
+    saveProgress(progress);
+    render();
+  }
+
+  function updateBar(){
+    const total = exercises.length;
+    const doneCount = exercises.filter(ex => progress[ex.id]).length;
+    const pct = Math.round((doneCount/total)*100);
+    document.getElementById("loadFill").style.width = pct + "%";
+    document.getElementById("loadCount").textContent = doneCount + " / " + total;
+    document.getElementById("doneMsg").classList.toggle("show", doneCount === total);
+  }
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    progress = {};
+    saveProgress(progress);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
